@@ -571,6 +571,13 @@ int main(int argc, char **argv)
 		//Advance the timer to our current point in time
 		Timer::SetCurrentTime();
 
+		// CatchSignal only clears RunLoops; tear down here, between ticks,
+		// so no tick is left holding entities that Zone::Shutdown frees.
+		if (!RunLoops) {
+			Shutdown();
+			return;
+		}
+
 		/**
 		 * Calculate frame time
 		 */
@@ -741,12 +748,11 @@ void Shutdown()
 	EQ::EventLoop::Get().Shutdown();
 }
 
+// SIGINT/SIGTERM handler: only requests shutdown. loop_fn runs Shutdown()
+// at the next tick boundary, outside signal context.
 void CatchSignal(int sig_num)
 {
-#ifdef _WINDOWS
-	LogInfo("Recieved signal: [{}]", sig_num);
-#endif
-	Shutdown();
+	RunLoops = false;
 }
 
 /* Update Window Title with relevant information */
