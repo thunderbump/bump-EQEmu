@@ -119,7 +119,9 @@ deployment changes are separate from routine builds.
 A candidate native build for the Stack journey uses the pinned release's
 builder image and recipe: from a reviewed Stack checkout, run
 `tools/qeynos2-journey/build-native-release.sh REPO COMMIT OUT`, which writes
-the binary hashes to `OUT/release-manifest.json`. Those hashes become the pin in
+the binary hashes to `OUT/release-manifest.json`. Unlike routine builds, it
+needs system Docker with the pinned builder image already present on bump-ai;
+it does not pull the image. Those hashes become the pin in
 `fixture.NATIVE_RELEASES` on the Stack PR branch that moves the pin, and the
 candidate runs in the journey (including `stock-run --native`) from that branch.
 That PR's review covers the pin together with its proof runs. See Stack's
@@ -215,10 +217,6 @@ the bridge in the actual zone executable under linker dead stripping. It is
 only a bootstrap **link check**, not an actor control interface; it adds no
 actor policy, NPC hooks or gameplay behavior. Successful startup is silent and
 continues the existing native path without a runtime feature flag.
-
-Full enabled Rust checks and exact-zone symbol/hash qualification, native
-utilities, fresh-consumer checks and cleanup remain separate isolated checks;
-this integration alone is not evidence that those checks passed.
 
 ### Building
 
