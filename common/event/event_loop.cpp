@@ -34,9 +34,17 @@ EventLoop::EventLoop()
 	uv_loop_init(m_loop.get());
 }
 
+// The loop lives in a thread_local (Get()), and glibc runs thread_local
+// destructors before static ones. Static objects that still own handles, such
+// as the zone's static WorldServer (~TCPConnection -> uv_close), close them
+// after this runs. uv_loop_close then returns UV_EBUSY without touching the
+// loop, so leak it on purpose: those later uv_close calls see valid memory and
+// an open backend fd instead of a freed loop.
 EventLoop::~EventLoop()
 {
-	uv_loop_close(m_loop.get());
+	if (uv_loop_close(m_loop.get()) == UV_EBUSY) {
+		(void)m_loop.release();
+	}
 }
 
 void EventLoop::Process()
