@@ -62,7 +62,7 @@ check opt-in, NPC filtering, nested context, identity and budget, not gameplay.
 
 ## Production acceptance still required
 
-Run production acceptance in Stack's journey. Build the candidate with Stack's
+Build the candidate with Stack's
 `tools/qeynos2-journey/build-native-release.sh REPO COMMIT OUT` and pinned
 builder image. See [Isolated development builds](../../BUILD.md#isolated-development-builds).
 Compare new-head Qeynos2 AND PoK production ground, clear/blocked LoS and ordinary NPC
