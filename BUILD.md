@@ -99,54 +99,40 @@ Its boundary expectations now reflect the actual legacy truncation instead of
 expecting a 65-byte result in a 64-byte buffer.
 
 That stopped build does not establish a complete warning count, actor/in-server
-compile-command verification, timing, or full-suite success. Development quick
-checks cannot configure/build this CMake scope; full isolated validation must
-supply those results for the repaired snapshot. If substantial unrelated zone
-diagnostics appear, explicitly narrow the policy to actor/in-server translation
+compile-command verification, timing, or full-suite success. A complete
+isolated build must supply those results for the repaired snapshot. If
+substantial unrelated zone diagnostics appear, explicitly narrow the policy to actor/in-server translation
 units and document measured findings rather than mass-cleaning or suppressing
 them. Later expansion to other targets or diagnostics requires a separate
 noise/coverage decision; logger annotations and analyzer/sanitizer work remain
 out of scope.
 
-### T3 callback validation jobs
+### Isolated development builds
 
-From the reviewed Stack checkout containing `scripts/validation-job`, start
-ordinary full validation with `scripts/validation-job start full`. Supply
-`--repo` with the absolute Server checkout, `--commit` with its full committed
-SHA, `--websocketpp` with an absolute initialized websocketpp checkout,
-`--thread` with the exact callback destination, and `--t3-base-dir` with the
-current T3 instance's base directory. The source must be clean; dirty edits are
-rejected rather than captured. Native/Cargo candidate execution stays in the
-disposable worker.
+Routine native and Rust builds and tests run in disposable rootless Docker
+containers, not directly on the host. Keep the build toolchain compatible with
+the target runtime, especially Perl. Report the checks that actually completed
+rather than assuming a full suite ran. Routine builds need no privileged source
+publication or maintenance-broker approval. Host provisioning and live
+deployment changes are separate from routine builds.
 
-Start immediately returns JSON with `job_id` and `artifacts`. The optional
-`--jobs-dir` precedes the subcommand and defaults to
-`~/.local/state/eqemu-validation-jobs`. Run `scripts/validation-job status`,
-`scripts/validation-job cancel`, or `scripts/validation-job retry-notification`
-followed by that job ID, using the same `--jobs-dir` prefix when overridden.
-There is no `--wait`; completion uses the callback. The trusted
-`scripts/t3-validation-notify` adapter wraps the supported bundled T3 CLI.
+A candidate native build for the Stack journey uses the pinned release's
+builder image and recipe: from a reviewed Stack checkout, run
+`tools/qeynos2-journey/build-native-release.sh REPO COMMIT OUT`, which writes
+the binary hashes to `OUT/release-manifest.json`. Unlike routine builds, it
+needs system Docker with the pinned builder image already present on bump-ai;
+it does not pull the image. Those hashes become the pin in
+`fixture.NATIVE_RELEASES` on the Stack PR branch that moves the pin, and the
+candidate runs in the journey (including `stock-run --native`) from that branch.
+That PR's review covers the pin together with its proof runs. See Stack's
+`AGENTS.md` and `tools/qeynos2-journey/README.md` ("Native baseline").
 
-Retained `job.json` records immutable source commit/tree and helper hashes;
-`state.json` records process identities. Inspect `result.json` for the raw
-validator exit and cleanup receipt or explicit unknown state,
-`validator-result.json` for its final JSON,
-and `validator.stdout.log` / `validator.stderr.log` for raw diagnostics.
-`notification.json` reports callback delivery separately; delivery is not a
-validation or cleanup result.
+### Sanitizer builds
 
-The sanitizer interface is `scripts/validation-job start full-sanitizers`, with
-the same arguments plus `--config` selecting the exact admitted diagnostic
-configuration. Stack must review, admit and activate that separate worker release
-before using this command; the active release must match the selected configuration.
-The wrapper's CLI/process tests do not establish sanitizer qualification.
-
-### T3 sanitizer validation
-
-Stack owns native/Cargo execution in the disposable worker. Configure a fresh
-build there with `-DEQEMU_SANITIZERS=ON -DEQEMU_BUILD_TESTS=ON` and
+Sanitizer builds are opt-in. Configure a fresh isolated build with
+`-DEQEMU_SANITIZERS=ON -DEQEMU_BUILD_TESTS=ON` and
 `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`. Keep its build, Cargo output and artifact
-identity separate from ordinary validation. The option defaults to OFF and
+identity separate from ordinary builds. The option defaults to OFF and
 requires Linux GCC or Clang with a GNU-style frontend.
 
 The profile applies `-fsanitize=address,undefined -fno-sanitize-recover=all`
@@ -167,11 +153,10 @@ Initial coverage gap: Cargo still compiles generated CXX without these flags in
 nor Rust code has sanitizer instrumentation from this profile. Linking their
 archive into an instrumented executable does not close that gap.
 
-Use these exact worker runtime settings and an absolute installed
-`ASAN_SYMBOLIZER_PATH` supported by the selected sanitizer runtime. Stack's
-pinned GCC diagnostic worker selects `/usr/bin/addr2line`; LLVM is not required
-by this profile. Stack must qualify actual file/line reports from every deliberate
-control before accepting that symbolizer selection:
+Use these exact runtime settings and an absolute installed
+`ASAN_SYMBOLIZER_PATH` supported by the selected sanitizer runtime; LLVM is not
+required by this profile. Confirm actual file/line reports from every deliberate
+control before accepting a symbolizer selection:
 
 ```sh
 ASAN_OPTIONS=halt_on_error=1:abort_on_error=0:detect_leaks=1:symbolize=1:exitcode=1
@@ -180,7 +165,7 @@ UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1:exitcode=1
 
 Build `tests` and the non-installed, opt-in `tests_sanitizer_controls` target.
 Run the existing complete utility inventory and existing in-server assertions
-through Stack's selected validation path. Run each control separately through
+in the same isolated sanitizer build. Run each control separately through
 that same execution path: `pass` must exit 0; `use-after-free`, `out-of-bounds`,
 `undefined` and `leak` must exit nonzero with the corresponding diagnostic and
 symbolized file/line in `tests/sanitizer_controls.cpp`. Expected frames are
@@ -190,8 +175,8 @@ Leak checks require orderly process exit; killing world/zone cannot qualify
 their exit-time leak checks. Keep physical-memory budgets without an ASan-
 incompatible virtual-address limit. No suppressions are supplied.
 
-Stack must verify actual common/test/world/zone and project-library compile
-commands, final link flags, runtime/symbolizer availability, failing controls,
+Sanitizer qualification must verify actual common/test/world/zone and
+project-library compile commands, final link flags, runtime/symbolizer availability, failing controls,
 and real suite results for the exact candidate SHA. Record elapsed time, peak
 physical memory and retained diagnostic bytes. Configure-only checks establish
 flag placement, not runtime qualification. This source combines master
@@ -213,11 +198,11 @@ and cross builds skip the actor bridge, but the unconditional map backend
 rejects those zone configurations.
 Cargo uses `--release --frozen --offline`; it cannot fetch dependencies or update the lockfile.
 
-Rust execution (including build scripts and proc macros) belongs only in the
-isolated validator guest, not on the host. The guest must supply its pinned
+Rust execution (including build scripts and proc macros) belongs in a disposable
+container, not directly on the host. The container must supply its pinned
 Cargo via `CARGO` or `PATH`, and its pinned `RUSTC`, `RUSTDOC`, `CARGO_HOME` and
 offline dependency environment. CMake does not execute Cargo during configure.
-The build uses the guest's `CARGO_TARGET_DIR` when set. Otherwise it uses
+The build uses the container's `CARGO_TARGET_DIR` when set. Otherwise it uses
 `../.eqemu-rust-target/<hash-of-cmake-build-path>` beside the source tree, so
 `cmake -S . -B build` and the checked-in presets keep working without placing
 Cargo outputs in source. The source parent must be writable, or supply an
@@ -232,75 +217,6 @@ the bridge in the actual zone executable under linker dead stripping. It is
 only a bootstrap **link check**, not an actor control interface; it adds no
 actor policy, NPC hooks or gameplay behavior. Successful startup is silent and
 continues the existing native path without a runtime feature flag.
-
-Full enabled Rust checks and exact-zone symbol/hash qualification, native
-utilities, fresh-consumer checks and cleanup remain validator responsibilities;
-this integration alone is not evidence that those checks passed.
-
-### Early Rust formatting
-
-The developer command uses the same pinned formatter, workspace scope and
-configuration as the isolated validator. It sends the current working snapshot
-to the dedicated worker. It does not run Cargo or repository build scripts on
-the implementation host. The reviewed snapshot-capable worker/client must be
-installed and activated first; an older installation cannot provide this operation.
-
-In an approved isolated development environment, configure the absolute path to
-the reviewed installed client once per checkout:
-
-```sh
-git config --local eqemu.formatterClient /absolute/reviewed/installation/scripts/format-worker-snapshot
-```
-
-The path is operator configuration, outside this checkout. Do not point it at
-candidate source. The command also accepts `--client /absolute/path` for one
-explicit invocation. From the repository root:
-
-```sh
-python3 utils/scripts/dev-format.py
-git diff
-python3 utils/scripts/dev-format.py --check
-```
-
-The first command can boot a disposable worker VM. It applies only verified
-formatting changes to captured Rust files whose input bytes remain unchanged.
-The trusted installed frontend validates and applies the result; this repository
-does not maintain a second snapshot policy or formatter-output writer.
-It never stages files, modifies native code, adds files or removes files. Review
-and stage the changes yourself. Check mode can also boot a VM; it changes no
-source and saves a successful result under the checkout's private Git directory.
-A formatting result alone does not create a check receipt. Neither operation is
-full build, test or gameplay acceptance.
-
-#### Optional pre-commit check
-
-Enable this hook only in an approved isolated development environment, after
-reviewing the checked-out hook/helper. AFK does not install or depend on it.
-Inspect any existing hook configuration before replacing it:
-
-```sh
-git config --get core.hooksPath
-git config --local core.hooksPath .githooks
-```
-
-To remove this local override, run `git config --local --unset core.hooksPath`.
-If you replaced a prior value, restore that value instead.
-
-The hook checks staged whitespace errors and conflict markers using Git's
-`diff --cached --check`. For Rust/config changes it then checks that a prior
-successful isolated check matches the current formatter identity, snapshot and
-the actual index bytes. Its frontend calls are identity-only. It never boots a
-VM, formats, builds, installs tools, stages or discards files. Native-only and
-documentation-only changes need no formatter receipt.
-
-Partial staging of formatter inputs is deliberately unsupported. Stage all
-intended Rust/config changes and deletions, then run the explicit `--check`
-command before committing. Untracked formatter inputs, stale receipts, changed
-tools, missing setup and alternate Git indexes, including `git commit --only`,
-produce a refusal with instructions. Unrelated native changes can remain unstaged.
-Receipts are editable local convenience data, not an acceptance credential.
-Bypassed or missing hooks do not bypass AFK's independent pre-publication
-formatting or final exact-head, check-only validation.
 
 ### Building
 
@@ -322,8 +238,8 @@ fallback. Stock `.map` files load directly; stale `.mmf` caches are ignored.
 Use the repository `rust-toolchain.toml` pin, Rust 1.99.0, and CXX 1.0.194 from
 `rust/raycaster/Cargo.lock`. CMake invokes Cargo frozen/offline at build time,
 using the existing actor bridge pattern. Provision the lockfile dependencies and
-GNU Linux target in the approved disposable worker first. `CARGO`, `RUSTC`,
-`RUSTDOC`, and `CARGO_HOME` may select that worker's pinned installation.
+GNU Linux target in the isolated build container first. `CARGO`, `RUSTC`,
+`RUSTDOC`, and `CARGO_HOME` may select that container's pinned installation.
 `CARGO_TARGET_DIR` must be outside the source tree. CMake otherwise chooses a
 per-build directory beside the source tree. Do not use candidate Cargo or native
 builds on the host for this landing's validation.
@@ -334,5 +250,5 @@ ownership, focused controls and exact-head acceptance gates.
 The maintained GitHub Actions build runs on Ubuntu x86-64. It provisions
 Rust 1.99.0 and fetches both committed Cargo lockfiles before CMake invokes the
 frozen/offline builds. The former Windows job and preset are retired. Hosted CI
-results must be checked on the PR; disposable worker results do not establish a
+results must be checked on the PR; local container results do not establish a
 hosted pass.
