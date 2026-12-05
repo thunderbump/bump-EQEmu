@@ -1,7 +1,7 @@
 """Configure-level regressions for the production zone bridge integration.
 
 Run with: python3 tests/cmake/test_actor_bridge.py
-No Cargo, Rust compilation, server dependencies, or VM fixtures are executed.
+No Cargo, Rust compilation, server dependencies, or fixtures are executed.
 Platform cases simulate target metadata; they are not Windows link qualification.
 """
 import os

@@ -33,7 +33,7 @@ add_executable(tests ${tests_headers})
 target_compile_definitions(tests PRIVATE EQEMU_ACTOR_CONTROLS_IN_UTILITY_SUITE)
 
 if(EQEMU_SANITIZERS)
-	# Deliberate faults run separately in the disposable worker, never in the suite.
+	# Deliberate faults run separately in an isolated container, never in the suite.
 	add_executable(tests_sanitizer_controls EXCLUDE_FROM_ALL sanitizer_controls.cpp)
 endif()
 

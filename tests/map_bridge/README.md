@@ -1,17 +1,18 @@
 # Map backend acceptance
 
-Build and execute candidate code only in the existing Stack owner's disposable
-workers. These standalone tests do not expand the default utility suite or need
+Run the standalone acceptance commands in a disposable rootless Docker container.
+See [Isolated development builds](../../BUILD.md#isolated-development-builds).
+These standalone tests do not expand the default utility suite or need
 production assets, a database or a running server. Native Linux x86-64, repository
 Rust 1.99.0, CXX 1.0.194 and frozen/offline Cargo are required. The legacy C++
 backend, OFF matrix and duplicate MMF wrapper variant are retired.
 
-## Worker commands
+## Acceptance commands
 
-Parent pins the pushed head as `EXPECTED_SHA`; Stack checks a clean exact source
-checkout and records source/tree/toolchain/dependency hashes, full command output
-and exit status. The following is an executable worker handoff, not a claim that
-it ran. Supply the matched toolchain, GLM/FMT roots and existing feature arguments.
+Pin the pushed head as `EXPECTED_SHA` and run these commands in an isolated
+container with a clean checkout of that commit. Record the source, tree,
+toolchain and dependency hashes, full command output and exit status.
+Supply the matched toolchain, GLM/FMT roots and existing feature arguments.
 Cargo output must be external to `/source`. Provision committed lockfiles and the
 GNU target before entering offline validation. Reuse accepted frozen inputs and
 Rust outputs where valid; never substitute an old executable for this head.
@@ -20,8 +21,8 @@ Rust outputs where valid; never substitute an old executable for this head.
 set -eu
 cd /source
 : "${EXPECTED_SHA:?pin the pushed Server commit}"
-: "${MATCHED_TOOLCHAIN:?supply the matched worker toolchain}"
-: "${CARGO_TARGET_DIR:?supply external worker Cargo output}"
+: "${MATCHED_TOOLCHAIN:?supply the matched toolchain}"
+: "${CARGO_TARGET_DIR:?supply external Cargo output}"
 test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
 test -z "$(git status --porcelain)"
 git show -s --format='%H %T %P'
@@ -61,8 +62,10 @@ check opt-in, NPC filtering, nested context, identity and budget, not gameplay.
 
 ## Production acceptance still required
 
-Use the sole existing Stack owner, not a new worker launcher in Server. Compare
-new-head Qeynos2 AND PoK production ground, clear/blocked LoS and ordinary NPC
+Build the candidate with Stack's
+`tools/qeynos2-journey/build-native-release.sh REPO COMMIT OUT` and pinned
+builder image. See [Isolated development builds](../../BUILD.md#isolated-development-builds).
+Compare new-head Qeynos2 AND PoK production ground, clear/blocked LoS and ordinary NPC
 callers against accepted PR118 receipts. Require matching endpoints/results,
 ground/model offsets, route admission, adjusted nodes, dispatch, FixZ and final
 pose. Exercise real Zone failed reload after missing file and invalid header,

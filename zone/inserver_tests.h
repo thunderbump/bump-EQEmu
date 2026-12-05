@@ -2,7 +2,7 @@
 
 namespace InserverTests {
 
-// Opt in only through the VM test environment. Invalid opt-in fails startup.
+// Opt in only through the isolated test environment. Invalid opt-in fails startup.
 bool Configure();
 
 // Called after normal native processing, including a test-only pending boot

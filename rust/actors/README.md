@@ -85,13 +85,9 @@ Content attribution: sealed public PEQ archive
 Neither combat permissions nor rat flee/stats are rewritten. PoK remains
 noncombat. **No current-head native result is claimed**: real Qeynos startup,
 combat/cadence/flee behavior, all retained PoK cases, native utilities/build/link,
-VM/database/native cleanup and independent review remain caller-owned integrated
+database/native cleanup and independent review remain caller-owned integrated
 acceptance gates. Source coverage is not measured native qualification.
-The approved standalone VM snapshot formatter and quickcheck provide advisory
-feedback during writing. Their receipts identify the checked dirty snapshot;
-they do not replace exact committed-head acceptance. The quickcheck cannot
-compile this changed bridge/header scope. An unavailable native object check is
-not a passing build. No Cargo or native code runs on the implementation host.
+No Cargo or native code runs on the implementation host.
 
 ## Opt-in one-shot native approach (candidate; native qualification pending)
 
@@ -479,7 +475,7 @@ checks. Coordinates, speed, distance and step display two decimal places;
 arrival errors and drift display three. Assertions retain native float precision,
 so a displayed zero drift means less than 0.0005 units, not mathematical zero.
 The complete report supplies the native run ID; the caller's existing report
-and private evidence envelope supply candidate and worker-run attribution.
+and private evidence envelope supply candidate and run attribution.
 
 Failures retain the reason, stage, repeat number, terminal correlation, route
 and current measurement before cleanup. Before terminal settlement, the latency
@@ -570,9 +566,9 @@ inventory, dialogue, cross-zone movement and unqualified forced-control mechanic
 remain deferred. No new pipeline lifecycle, client dependency, external service
 or dependency was added.
 
-The caller must validate and review the resulting documentation head through the
-existing ordinary isolated VM/GitHub pipeline. Require all ordinary checks, a
-complete native suite and native/database/VM cleanup; crashes, missing terminals
+The caller must validate and review the resulting documentation head in a
+disposable rootless Docker container and hosted CI. Require all ordinary checks, a
+complete native suite and native/database cleanup; crashes, missing terminals
 or cleanup failures remain non-pass. No host Cargo/native execution or fixture
 run was performed for this documentation repair.
 
