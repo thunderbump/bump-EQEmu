@@ -1206,7 +1206,7 @@ struct Scenario {
     uint32 deadline_ms = 10000;
 };
 
-// Add scenarios here. The validator runs this complete source-owned suite and
+// Add scenarios here. The runner executes this complete source-owned suite and
 // does not select names or interpret actor mechanics.
 constexpr std::array scenarios = {
 	Scenario{"native_beacon_lifetime", BeaconLifetime}

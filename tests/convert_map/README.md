@@ -5,8 +5,8 @@ zone, actor, configuration, logging or database startup. Command spelling remain
 case insensitive. Malformed arity or an empty filename returns usage and status 1.
 Stock `.map` files load directly. There is no MMF writer or batch converter.
 
-Run only in the Stack owner's disposable worker, with an exact-head production
-zone binary. The worker must have no network/DB/world access and no server config
+Run only in a disposable rootless Docker container with the exact-head production
+zone binary. The container must have no network/DB/world access and no server config
 in the temporary directory or its parent. Ordinary and sidecar negative dispatch
 controls reach normal startup and stop on absent configuration. This exercises
 real `main`, with no C++ stubs. Keep JSON stdout/stderr/status receipts.

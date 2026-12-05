@@ -1,4 +1,4 @@
-"""Run only inside the approved disposable worker, against its compiled control."""
+"""Run only inside a disposable build container, against its compiled control."""
 import os
 import subprocess
 import sys

@@ -42,9 +42,9 @@ largest historical mesh has 6,161,009 vertices and 6,684,999 indices; production
 admission does not authenticate identities. Tests authenticate frozen assets.
 
 Cargo builds frozen/offline with pinned CXX 1.0.194 and the repository Rust
-1.99 toolchain. Supply offline dependencies in the disposable worker. CMake
-requires external Cargo output; the worker owner cleans it. Sanitizer builds
-instrument C++ callers and generated CXX through a separate Cargo target path.
+1.99 toolchain. Supply offline dependencies in the isolated build container. CMake
+requires external Cargo output, which the build owner removes during cleanup.
+Sanitizer builds instrument C++ callers and generated CXX through a separate Cargo target path.
 Stable Rust code remains uninstrumented. See tests/map_bridge for focused tests
 and retained qualification receipts for actual coverage.
 

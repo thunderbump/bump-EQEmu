@@ -1,4 +1,4 @@
-"""Worker-only acceptance of the actual zone entry point. Never run on the host."""
+"""Container-only acceptance of the actual zone entry point. Never run on the host."""
 import argparse
 import json
 import os
@@ -32,7 +32,7 @@ def main():
 
         # Negative dispatch controls: ordinary and sidecar arguments still follow
         # startup and fail for absent config, rather than convert_map usage/refusal.
-        # Worker must have no config in the temporary directory's parent either.
+        # The container must have no config in the temporary directory's parent either.
         for arguments in ([], ["qeynos2", "launcher", "0"], ["sidecar:serve-http"]):
             result = run(arguments)
             assert result.returncode == 1, result
