@@ -407,7 +407,7 @@ Result ActorBodyLifetime()
 }
 // Each case runs through the ordinary world loop. These are conservative
 // candidate bounds, NOT measured qualification values; retain per-case native
-// telemetry so Operations can establish the VM baseline before acceptance.
+// telemetry so Operations can establish the baseline before acceptance.
 enum class TravelCase { Arrival, LatchedStop, Stop, StopQueued, Stun, Root, Blocked, External, Reused, Suspended, Patrol };
 template<TravelCase mode>
 Result ActorTravel()
@@ -1463,7 +1463,7 @@ void Process()
     const auto completed_elapsed_ms = elapsed_ms();
     result = EnforceScenarioDeadline(std::move(result), completed_elapsed_ms, scenarios[current].deadline_ms);
 	// Qualification uses the same real scenario and then proves an assertion
-	// failure reaches the VM caller. It cannot replace native execution.
+	// failure reaches the caller. It cannot replace native execution.
 	if (assertion_control && result.outcome == Outcome::Passed) {
 		result = {Outcome::Failed, "deliberate in-server assertion control after native processing"};
 	}
